@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Callback</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    textarea { width: 100%; height: 6rem; font-family: ui-monospace, monospace; font-size: 0.9rem; box-sizing: border-box; }
+    button { margin-top: 0.5rem; padding: 0.5rem 1rem; font-size: 1rem; }
+    .muted { color: #666; font-size: 0.9rem; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Callback</h1>
+  <p id="status">Reading response…</p>
+  <div id="result" class="hidden">
+    <label for="code">Authorization code</label>
+    <textarea id="code" readonly></textarea>
+    <button id="copy" type="button">Copy</button>
+    <span id="copied" class="muted"></span>
+  </div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var code = params.get('code') || '';
+      var error = params.get('error') || '';
+      var errorDescription = params.get('error_description') || '';
+      var status = document.getElementById('status');
+      var result = document.getElementById('result');
+      var box = document.getElementById('code');
+      var copyBtn = document.getElementById('copy');
+      var copied = document.getElementById('copied');
+
+      if (code) {
+        status.textContent = 'Authorization code received. Copy it and send it to your assistant.';
+        box.value = code;
+        result.className = '';
+      } else if (error) {
+        status.textContent = 'Error: ' + error + (errorDescription ? ' — ' + errorDescription : '');
+      } else {
+        status.textContent = 'No authorization code in the URL.';
+      }
+
+      copyBtn.addEventListener('click', function () {
+        if (!box.value) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(box.value).then(function () {
+            copied.textContent = 'Copied.';
+          }, function () {
+            box.select();
+            document.execCommand('copy');
+            copied.textContent = 'Copied.';
+          });
+        } else {
+          box.select();
+          document.execCommand('copy');
+          copied.textContent = 'Copied.';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
